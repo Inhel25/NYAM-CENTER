@@ -36,7 +36,7 @@ return [
     |--------------------------------------------------------------------------
     | Symbolic Links
     |--------------------------------------------------------------------------
-    | Daftar symbolic links yang dibuat saat menjalankan `php susan storage:link`.
+    | Daftar symbolic links yang dibuat saat menjalankan `php NyamCenter storage:link`.
     */
     'links' => [
         __DIR__ . '/../public/storage' => __DIR__ . '/../storage/app/public',

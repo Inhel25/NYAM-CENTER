@@ -27,40 +27,8 @@ $judul = $judul ?? 'Aplikasi PHP MVC';
             <div class="collapse navbar-collapse" id="navMenu">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link" href="<?= BASEURL ?>home">
-                            <i class="bi bi-house-door me-1"></i>Beranda
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= BASEURL ?>product">
-                            <i class="bi bi-box me-1"></i>Kelola Produk
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownRelasi" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-diagram-3 me-1"></i>Tabel Relasi
-                        </a>
-                        <ul class="dropdown-menu shadow-sm border-0 rounded-3" aria-labelledby="navbarDropdownRelasi">
-                            <li>
-                                <a class="dropdown-item py-2" href="<?= BASEURL ?>product-detail">
-                                    <i class="bi bi-card-checklist text-primary me-2"></i>Detail Spesifikasi <span class="badge bg-secondary-subtle text-secondary small ms-1">1 to 1</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2" href="<?= BASEURL ?>review">
-                                    <i class="bi bi-star-half text-warning me-2"></i>Ulasan & Rating <span class="badge bg-secondary-subtle text-secondary small ms-1">1 to Many</span>
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item py-2" href="<?= BASEURL ?>tag">
-                                    <i class="bi bi-tags text-success me-2"></i>Master Tags <span class="badge bg-secondary-subtle text-secondary small ms-1">Many to Many</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="<?= BASEURL ?>student">
-                            <i class="bi bi-people me-1"></i>Tabel Siswa
+                        <a class="nav-link active" href="<?= BASEURL ?>home">
+                            <i class="bi bi-shop me-1 text-warning"></i>Pujasera Kuliner
                         </a>
                     </li>
                 </ul>

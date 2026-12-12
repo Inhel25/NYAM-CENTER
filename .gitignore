@@ -15,10 +15,11 @@
 
 # Storage Symlink & User Uploads
 /public/storage
-/storage/app/public/*
-!/storage/app/public/.gitkeep
 /storage/app/*
 !/storage/app/.gitkeep
+!/storage/app/public/
+/storage/app/public/*
+!/storage/app/public/.gitkeep
 
 # Logs & Cache
 *.log

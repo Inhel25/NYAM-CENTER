@@ -3,8 +3,7 @@
 
 class HomeController extends Controller {
     public function index() {
-        $data['judul'] = 'NyamCenter - Pemesanan Makanan Online Modern';
-        $data['total_produk'] = Product::count();
+        $data['judul'] = 'NyamCenter - Sentra Kuliner Pujasera Modern';
         
         return $this->view('home/index', $data, 'layouts/app');
     }

@@ -1,256 +1,190 @@
-# 🍲 Panduan Susan MVC (Versi Super Gampang & Bahasa Santai)
-> **Untuk Pemula & Teman yang Baru Belajar:** Panduan praktis memahami cara kerja web PHP buatan sendiri tanpa pusing istilah rumit!
+# NyamCenter — Sistem Informasi Pemesanan Makanan & Sentra Wisata Kuliner Multi-Vendor
+
+Tugas Ujian Akhir Semester (UAS) Mata Kuliah **Pemrograman Web**  
+**Dosen Pengampu:** Ari Kurniawan, S.Kom, M.T.  
+**Program Studi:** D4 Manajemen Informatika — Fakultas Vokasi, Universitas Negeri Surabaya (UNESA)
 
 ---
 
-## 👶 1. Apa itu MVC? (Analogi Restoran Makanan)
+## Anggota Kelompok 5 (C05)
 
-Bayangkan aplikasi web ini seperti **Restoran Makanan**:
+| No | Nama Mahasiswa | NIM | Peran |
+| :---: | :--- | :--- | :--- |
+| 1 | Kristina Ina Helan | 25091397085 | Administrator |
+| 2 | Anisa Dini Septianda | 25091397092 | Pelanggan |
+| 3 | Riska Nuraini | 25091397102 | Pemilik Stan |
+
+---
+
+## Deskripsi & Fitur Utama
+
+**NyamCenter** adalah aplikasi web pujasera multi-vendor berbasis **PHP Native (arsitektur MVC buatan sendiri, tanpa framework PHP)** dengan **Composer** sebagai package manager dan autoloader class PHP, serta **MySQL (PDO)** sebagai basis data.
+
+Aplikasi mencakup 3 modul peran utama:
+1. **Pelanggan (`/`, `/home`):** Katalog menu pujasera, pencarian & filter kategori, keranjang pemesanan, simulasi checkout & struk digital, serta autentikasi (`/login`, `/register`).
+2. **Pemilik Stan (`/stan`):** Dashboard ringkasan stan, kelola pesanan masuk (`WAITING_ACCEPTANCE` → `IN_PROCESS` → `READY` → `COMPLETED`), kelola daftar menu & status stok, lihat ulasan pelanggan, serta profil & status buka/tutup stan.
+3. **Administrator (`/admin`):** Dashboard KPI pujasera, kelola kemitraan stan (verifikasi stan *pending* & *suspend*), kelola akun pengguna, monitoring transaksi & pengaturan biaya layanan platform, serta laporan penjualan per periode.
+
+---
+
+## Teknologi & Ketentuan Teknis
+
+- **Backend:** PHP Native (pola MVC buatan sendiri di `app/core/`, tanpa framework pihak ketiga seperti Laravel/CodeIgniter).
+- **Package Manager & Autoloader PHP:** **Composer** (`composer.json` mengelola library `nesbot/carbon` serta `autoload` *classmap* untuk seluruh class di `app/core/`, `app/controllers/`, `app/models/`, `app/middlewares/`, dan file helper).
+- **Database:** **MySQL** via PDO (`database/nyamcenter.sql`), dengan konfigurasi koneksi melalui `.env`.
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5, Bootstrap Icons, dan Vite (`resources/css/`, `resources/js/`, hasil build di `public/build/`).
+
+---
+
+## Klarifikasi Arsitektur: Mengapa Proyek Ini Bukan Laravel & Bukan Framework
+
+Sekilas, struktur direktori proyek ini (`app/`, `config/`, `database/`, `public/`, `resources/`, `routes/`, `storage/`) serta beberapa gaya penulisan seperti `Route::get(...)` dan file `.env` memang **sengaja mengadopsi konvensi penataan folder ala Laravel** agar kode rapi dan mudah dipahami. Namun secara teknis, **NyamCenter sepenuhnya adalah aplikasi PHP Native (tanpa framework)** — bukan Laravel, dan bukan pula sebuah framework PHP.
+
+Berikut alasan-alasan teknisnya:
+
+1. **Tidak Ada `laravel/framework` maupun Komponen `illuminate/*` di `composer.json`**
+   - Pada [`composer.json`](composer.json), satu-satunya library eksternal yang dipasang hanyalah `nesbot/carbon` (untuk utilitas format tanggal/waktu).
+   - Composer di proyek ini hanya dimanfaatkan sebagai **package loader & autoloader** (`classmap` dan `files`) untuk memuat file-file PHP buatan sendiri, bukan untuk menginstal framework Laravel atau paket `illuminate/*`.
+
+2. **Seluruh Mesin Aplikasi Ditulis Sendiri dengan PHP Native (`app/core/`)**
+   - Semua komponen inti—mulai dari [`App.php`](app/core/App.php), [`Route.php`](app/core/Route.php), [`Controller.php`](app/core/Controller.php), [`Model.php`](app/core/Model.php), [`Database.php`](app/core/Database.php), [`Middleware.php`](app/core/Middleware.php), [`Session.php`](app/core/Session.php), [`Csrf.php`](app/core/Csrf.php), [`Validator.php`](app/core/Validator.php), [`Storage.php`](app/core/Storage.php), hingga [`Env.php`](app/core/Env.php)—dibangun secara manual menggunakan PHP murni tanpa mengimpor atau mewarisi class dari framework pihak ketiga mana pun.
+
+3. **Akses Database Menggunakan PDO Native, Bukan Eloquent ORM**
+   - [`Database.php`](app/core/Database.php) hanya membungkus koneksi **PHP Data Objects (`PDO`)** standar untuk menyiapkan dan mengeksekusi query SQL, dan [`Model.php`](app/core/Model.php) hanya menyediakan helper SQL sederhana di atas PDO tersebut—bukan Eloquent ORM maupun Query Builder milik Laravel.
+
+4. **Tampilan Menggunakan PHP Biasa, Bukan Blade Template Engine**
+   - Seluruh file view di `resources/views/` (seperti `welcome.php`, `auth/login.php`, `admin/dashboard.php`) adalah file `.php` murni yang dimuat lewat `extract($data)` dan `require` di [`Controller.php`](app/core/Controller.php), tanpa mesin kompilasi Blade (`.blade.php`, `@extends`, `@section`, `@foreach`, dll.).
+
+5. **Tidak Ada `artisan`, Service Container, Facade, maupun Kernel Laravel**
+   - Entry point [`public/index.php`](public/index.php) hanya memanggil [`app/init.php`](app/init.php) dan menjalankan `new App()`, tanpa `bootstrap/app.php`, HTTP Kernel, Service Container (Dependency Injection otomatis), Service Providers, ataupun Facades.
+   - File [`NyamCenter`](NyamCenter) di root proyek adalah skrip CLI PHP native sederhana (berisi `switch ($command)` untuk `serve`, `dev`, `build`, `route:list`, dll.), bukan `artisan` milik Laravel.
+
+6. **Meniru Struktur Folder ≠ Menggunakan atau Membangun Framework**
+   - Sebuah **framework** dirancang bersifat umum (*reusable*) lintas proyek dengan arsitektur abstrak (Service Container, *Inversion of Control*, driver cache/queue/mail, dsb.).
+   - Sebaliknya, kode di `app/core/` dibuat khusus untuk kebutuhan aplikasi **NyamCenter** saja, sementara penamaan folder ala Laravel hanya dipakai sebagai **pola organisasi kode (MVC)** agar terstruktur dan tidak bercampur aduk dalam satu file.
+
+---
+
+## Struktur Direktori Utama
 
 ```text
- 🧍‍♂️ Kamu (User/Browser)
-        │ 1. Buka web (misal: klik menu /menu)
-        ▼
- 🗺️ Routes (Papan Petunjuk) ──► Menentukan siapa pelayan yang bertugas
-        │ 2. Mengoper ke Pelayan
-        ▼
- 🤵 Controller (Pelayan) ─────► Menerima pesanan kamu
-        │ 3. Minta data ke Koki
-        ▼
- 👨‍🍳 Model (Koki & Gudang) ───► Ambil bahan makanan dari Kulkas (Database)
-        │ 4. Koki kasih data ke Pelayan
-        ▼
- 🍽️ View (Piring & Makanan) ──► Tampilan HTML/CSS cantik yang kamu lihat di layar!
-```
-
-1. **Routes (`routes/web.php`)** = **Papan Petunjuk Jalan**. Menentukan jika ada orang buka alamat `/katalog`, harus diarahkan ke Controller mana.
-2. **Controller (`app/controllers/`)** = **Pelayan**. Menerima permintaan kamu, minta data ke Model, lalu menampilkan halamannya ke layar.
-3. **Model (`app/models/`)** = **Koki & Database**. Tugasnya urusan ambil data, simpan data, ubah data, atau hapus data di database.
-4. **View (`resources/views/`)** = **Tampilan Layar**. File HTML, CSS, dan Javascript yang dilihat oleh mata pengunjung.
-
----
-
-## ⚡ 2. Cara Menyalakan Website (Cuma 1 Perintah!)
-
-Buka Terminal di folder proyek `susan`, lalu ketik:
-
-```bash
-php susan dev
-```
-
-🎉 **Selesai!** 
-- Buka browser kamu di alamat: **`http://localhost:8000`** (atau `http://127.0.0.1:8000`).
-- **Fitur Keren:** Saat kamu ubah tulisan di file PHP, CSS, atau JS, halaman di browser akan otomatis refresh sendiri (*Live Reload*) tanpa perlu tekan F5 berulang-ulang!
-
----
-
-## 📁 3. Di Mana Tempat Naruh File Saya?
-
-Jangan bingung melihat banyak folder, kamu cukup tahu **4 folder penting** ini:
-
-| Folder | Isinya Apa? | Contoh File |
-| :--- | :--- | :--- |
-| 🗺️ **`routes/`** | Daftar alamat URL website kamu | `web.php` |
-| 🤵 **`app/controllers/`** | Logika yang ngatur halaman web | `HomeController.php`, `MenuController.php` |
-| 👨‍🍳 **`app/models/`** | Penghubung ke tabel database | `Product.php`, `User.php` |
-| 🍽️ **`resources/views/`** | Desain tampilan HTML & potongan halaman | `home/index.php`, `partials/navbar.php` |
-| 🎨 **`resources/css/` & `js/`** | Styling CSS dan script Javascript | `app.css`, `app.js` |
-
----
-
-## 🛠️ 4. Langkah Bikin Halaman Baru (Tutorial Langkah Demi Langkah)
-
-Misalnya kita mau bikin halaman baru: **Daftar Minuman Segar (`/minuman`)**.
-
-### Langkah 1: Daftarkan Alamat di Routes
-Buka file `routes/web.php`, tambahkan di paling bawah:
-```php
-Route::get('/minuman', 'MinumanController@index');
-```
-
-### Langkah 2: Bikin Controller Otomatis
-Buka terminal, ketik perintah sulap ini:
-```bash
-php susan make:controller Minuman
-```
-*File `app/controllers/MinumanController.php` langsung otomatis dibuatkan!*
-
-Buka file tersebut dan isi fungsinya:
-```php
-<?php
-
-class MinumanController extends Controller {
-    public function index() {
-        // Data yang mau dikirim ke tampilan
-        $data['judul'] = 'Daftar Minuman Segar';
-        $data['daftar_es'] = ['Es Teh Manis', 'Es Kopi Gula Aren', 'Es Cendol'];
-
-        // Tampilkan ke view
-        $this->view('minuman/index', $data);
-    }
-}
-```
-
-### Langkah 3: Bikin Tampilan (View)
-Buat file baru di `resources/views/minuman/index.php`:
-```php
-<!DOCTYPE html>
-<html>
-<head>
-    <title><?= $judul ?></title>
-</head>
-<body>
-    <h1><?= $judul ?></h1>
-    
-    <ul>
-        <?php foreach ($daftar_es as $es): ?>
-            <li>🥤 <?= $es ?></li>
-        <?php endforeach; ?>
-    </ul>
-</body>
-</html>
-```
-
-Sekarang coba buka browser di **`http://localhost:8000/minuman`**. Halaman barumu sudah langsung muncul! ✨
-
----
-
-## 🗄️ 5. Cara Mengambil & Mengelola Data Database (ORM & Relasi)
-
-Kamu bisa menggunakan fitur **Active Record / Model ORM** yang simpel, sekaligus mendukung relasi database (1-to-1, 1-to-Many, Many-to-Many) maupun Raw SQL JOIN:
-
-### A. Operasi Dasar CRUD (Model ORM)
-```php
-// 1. Ambil SEMUA data produk
-$semuaProduk = Product::all();
-
-// 2. Cari data berdasarkan ID nomor 1
-$produk = Product::find(1);
-
-// 3. Filter berdasarkan kolom tertentu
-$laptop = Product::where('kategori', 'Laptop & PC');
-
-// 4. Tambah data baru ke database
-Product::create([
-    'nama'     => 'Logitech MX Master 3S',
-    'kategori' => 'Aksesoris',
-    'harga'    => 1650000,
-    'stok'     => 15
-]);
-
-// 5. Ubah data berdasarkan ID
-Product::update(1, [
-    'harga' => 37500000,
-    'stok'  => 8
-]);
-
-// 6. Hapus data berdasarkan ID
-Product::delete(1);
-```
-
-### B. Relasi Database (1-to-1, 1-to-Many, Many-to-Many)
-```php
-$productId = 1; // Contoh: MacBook Pro
-
-// 1. ONE-TO-ONE (1 to 1): Ambil detail spesifikasi produk
-$detail = Product::detail($productId);
-echo $detail['spesifikasi']; // "RAM 36GB, SSD 1TB..."
-
-// 2. ONE-TO-MANY (1 to Many): Ambil semua ulasan/review pembeli
-$reviews = Product::reviews($productId);
-foreach ($reviews as $rev) {
-    echo "{$rev['reviewer_name']} ({$rev['rating']}★): {$rev['komentar']}";
-}
-
-// 3. MANY-TO-MANY (N to M via tabel pivot `product_tag`): Ambil tags produk
-$tags = Product::tags($productId);
-foreach ($tags as $tag) {
-    echo $tag['nama_tag']; // "Best Seller", "Produktivitas Kerja"
-}
-
-// 4. Custom SQL JOIN Lengkap (Raw SQL di Model)
-$dataLengkap = Product::allWithDetails();
+NyamCenter/
+├── app/
+│   ├── controllers/        # AdminController, AuthController, HomeController, StanController
+│   ├── core/               # Engine MVC native (App, Route, Controller, Model, Database, Middleware, Session, Csrf, Validator, Storage, Env, helpers)
+│   ├── middlewares/        # AdminMiddleware, AuthMiddleware, GuestMiddleware
+│   ├── models/             # Kategori, Menu, Pengaturan, Pesanan, Stan, Ulasan, User
+│   └── init.php            # Bootstrap aplikasi & pemuatan Composer autoloader
+├── config/
+│   └── config.php          # Konstanta aplikasi & database dari .env
+├── database/
+│   └── nyamcenter.sql      # Export database MySQL (skema 8 tabel + seed data awal)
+├── public/
+│   ├── build/              # Asset CSS & JS hasil kompilasi Vite
+│   └── index.php           # Entry point aplikasi web
+├── resources/
+│   ├── css/                # Stylesheet sumber (app.css)
+│   ├── js/                 # Script sumber (app.js)
+│   └── views/              # Tampilan HTML/PHP (home, auth, admin, stan, layouts, partials)
+├── routes/
+│   └── web.php             # Definisi rute web aplikasi
+├── .env.example            # Contoh konfigurasi environment
+├── composer.json           # Konfigurasi Composer (package & autoload class PHP)
+├── package.json            # Konfigurasi dependency frontend (Vite & Bootstrap)
+├── NyamCenter              # CLI helper lokal (serve, dev, build, route:list)
+└── vite.config.js          # Konfigurasi Vite
 ```
 
 ---
 
-## 🧙‍♂️ 6. Kamus Perintah Ajaib (`php susan`)
+## Cara Setup Awal Setelah Clone & Menjalankan Aplikasi
 
-Susan punya asisten CLI (Command Line) biar kamu gak capek bikin file manual:
+### Prasyarat
+- **Git**
+- **PHP** `>= 8.1` (dengan ekstensi `pdo_mysql`)
+- **MySQL** / MariaDB (mis. Laragon atau XAMPP)
+- **Composer**
+- **Node.js & npm** *(diperlukan untuk meng-install Vite & membangun asset di `public/build/` setelah clone)*
 
-| Perintah Terminal | Fungsinya Buat Apa? |
-| :--- | :--- |
-| `php susan dev` | 🚀 Menyalakan website + live reload otomatis saat ngoding. |
-| `php susan serve` | 🌐 Menyalakan server PHP biasa tanpa live reload. |
-| `php susan build` | 📦 Mengompres file CSS & JS biar siap di-upload ke hosting (cepat & ringan). |
-| `php susan make:controller <Nama>` | 🤵 Bikin file Controller baru secara instan. |
-| `php susan make:model <Nama>` | 👨‍🍳 Bikin file Model database baru secara instan. |
-| `php susan make:migration <Nama>` | 📄 Bikin file skema tabel database baru. |
-| `php susan migrate` | 🏗️ Membuat tabel-tabel di database secara otomatis. |
-| `php susan migrate --seed` | 🏗️ Membuat tabel sekaligus mengisi data contoh awal. |
-| `php susan db:seed` | 🌱 Mengisi database dengan data contoh (dummy data). |
+### Langkah Setup Awal
 
----
+1. **Clone Repository**
+   ```bash
+   git clone https://github.com/Inhel25/NYAM-CENTER.git
+   cd NYAM-CENTER
+   ```
 
-## 🧩 7. Mantra & Helper Bermanfaat (Biar Kodingan Singkat)
+2. **Konfigurasi File `.env`**
+   - Salin file `.env.example` menjadi `.env` (file `.env` di-ignore oleh `.gitignore` sehingga tidak ikut di repository):
+     - **Windows (CMD / PowerShell):**
+       ```bash
+       copy .env.example .env
+       ```
+     - **Linux / macOS / Git Bash:**
+       ```bash
+       cp .env.example .env
+       ```
+   - Pastikan konfigurasi MySQL pada `.env` sesuai dengan environment lokal Anda:
+     ```env
+     APP_NAME="NyamCenter"
+     APP_ENV=development
+     APP_URL="http://127.0.0.1:8000/"
 
-Di dalam file tampilan (`.php`), kamu bisa pakai shortcut praktis ini:
+     DB_DRIVER=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_NAME=nyamcenter
+     DB_USER=root
+     DB_PASS=
+     ```
 
-### 1. `url('/alamat')`
-Bikin link halaman secara otomatis:
-```html
-<a href="<?= url('/minuman') ?>">Lihat Menu Minuman</a>
-```
+3. **Import Database MySQL**
+   - Jalankan service MySQL (XAMPP / Laragon).
+   - Import file [`database/nyamcenter.sql`](database/nyamcenter.sql) melalui **phpMyAdmin**, HeidiSQL, atau terminal:
+     ```bash
+     mysql -u root < database/nyamcenter.sql
+     ```
+   - File tersebut otomatis membuat database `nyamcenter`, 8 tabel (`users`, `stans`, `kategoris`, `menus`, `pesanans`, `detail_pesanans`, `ulasans`, `pengaturans`), relasi *foreign key*, serta data awal.
 
-### 2. `include_view('nama_folder/nama_file')`
-Nyelipin potongan HTML (seperti Navbar atau Footer) biar gak copy-paste di banyak halaman:
-```php
-<?php include_view('partials/navbar'); ?>
-```
+4. **Install Dependency PHP & Frontend**
+   - Install dependency PHP (`nesbot/carbon`) dan generate autoloader Composer (karena folder `vendor/` tidak ikut di repository):
+     ```bash
+     composer install
+     ```
+   - Install dependency Node.js dan build asset Vite ke `public/build/` (karena `node_modules/` dan `public/build/` di-ignore oleh `.gitignore`):
+     ```bash
+     npm install
+     npm run build
+     ```
 
-### 3. `csrf_field()`
-Wajib ditaruh di dalam setiap `<form>` biar formulir kamu aman dari hacker:
-```html
-<form action="<?= url('/order/kirim') ?>" method="POST">
-  <?= csrf_field() ?>
-  
-  <input type="text" name="nama" placeholder="Nama kamu">
-  <button type="submit">Kirim</button>
-</form>
-```
+5. **Jalankan Server Aplikasi**
+   - **Cara 1 — Mode Siap Pakai (Menggunakan hasil build di `public/build/`):**
+     ```bash
+     php NyamCenter serve
+     ```
+     *(Atau langsung: `php -S 127.0.0.1:8000 -t public`)*
+   - **Cara 2 — Mode Development (PHP Server + Vite Live Reload / HMR):**
+     ```bash
+     php NyamCenter dev
+     ```
+     *(Pastikan port `8000` dan `5173` dalam keadaan kosong. Untuk mengganti port PHP, gunakan `php NyamCenter dev 8080`.)*
 
-### 4. `formatRupiah(angka)`
-Mengubah angka polos jadi format uang Rupiah yang rapi:
-```php
-<!-- Hasilnya: Rp 32.000 -->
-<p>Harga: <?= formatRupiah(32000) ?></p>
-```
-
-### 5. `dd($variabel)`
-*Dump and Die* — Buat ngecek isi variabel saat bingung error atau datanya apa:
-```php
-dd($semuaMenu); // Web akan berhenti dan menampilkan seluruh isi data
-```
-
----
-
-## ⚙️ 8. Pengaturan File `.env`
-
-File `.env` adalah pusat setelan website kamu:
-
-```env
-# Nama Web Kamu
-APP_NAME="NyamCenter"
-APP_ENV=development
-
-# Alamat Server Lokal Kamu
-APP_URL="http://127.0.0.1:8000/"
-
-# Database Default (Pakai SQLite praktis tanpa ribet setel database server)
-DB_DRIVER=sqlite
-DB_FILE="../database.sqlite"
-```
+6. **Buka di Browser**
+   - Akses aplikasi pada **`http://127.0.0.1:8000/`** (atau `http://localhost:8000/`).
 
 ---
 
-*Selamat ngoding! Kalau ada yang bingung, tinggal buka kembali panduan ini kapan saja.* 😊
+## Akun Demo & Rute Pengujian
+
+Data seed pada [`database/nyamcenter.sql`](database/nyamcenter.sql) menyediakan akun berikut untuk pengujian di halaman `/login`:
+
+| Peran | Email | Password | Halaman Utama |
+| :--- | :--- | :--- | :--- |
+| **Administrator** | `admin@nyamcenter.id` | `admin123` | `/admin` |
+| **Pemilik Stan (Stand 01)** | `mboksri@nyamcenter.id` | `stan123` | `/stan` |
+| **Pelanggan** | `kristina@gmail.com` | `user123` | `/` |
+
+Tersedia juga rute shortcut untuk berpindah peran saat pengujian:
+- Admin: `http://127.0.0.1:8000/switch-role/admin`
+- Pemilik Stan: `http://127.0.0.1:8000/switch-role/stan`
+- Pelanggan: `http://127.0.0.1:8000/switch-role/pelanggan`

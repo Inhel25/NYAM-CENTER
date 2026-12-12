@@ -1,5 +1,55 @@
-<!-- ================= BOOTSTRAP 5 MOBILE APP HEADER ================= -->
 <header class="navbar border-bottom sticky-top bg-body py-2 px-3 shadow-sm d-flex flex-column gap-2" id="navbar">
+  <!-- User Authentication & Account Status Bar -->
+  <div class="w-100 d-flex justify-content-between align-items-center py-1.5 px-3 rounded-pill bg-body-tertiary border border-secondary-subtle" style="font-size: 12px;">
+    <?php if (Session::has('user')): 
+      $currentUser = Session::get('user');
+      $userRole = strtoupper($currentUser['role'] ?? 'PELANGGAN');
+    ?>
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; font-size: 10px;">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <span class="text-body fw-semibold text-truncate" style="max-width: 220px;">
+          Halo, <?= htmlspecialchars($currentUser['nama'] ?? 'Pelanggan') ?>
+        </span>
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2" style="font-size: 10px;">
+          <?= $userRole ?>
+        </span>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <?php if ($userRole === 'ADMIN'): ?>
+          <a href="<?= url('admin') ?>" class="badge bg-warning text-dark text-decoration-none rounded-pill px-2.5 py-1">
+            <i class="fa-solid fa-shield-halved me-1"></i> Panel Admin
+          </a>
+        <?php elseif ($userRole === 'PEMILIK_STAN'): ?>
+          <a href="<?= url('stan') ?>" class="badge bg-success text-white text-decoration-none rounded-pill px-2.5 py-1">
+            <i class="fa-solid fa-store me-1"></i> Dashboard Stan
+          </a>
+        <?php endif; ?>
+
+        <a href="<?= url('logout') ?>" class="badge bg-danger-subtle text-danger border border-danger-subtle text-decoration-none rounded-pill px-2.5 py-1" title="Keluar dari akun">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+        </a>
+      </div>
+
+    <?php else: ?>
+      <div class="d-flex align-items-center gap-2 text-muted">
+        <i class="fa-solid fa-circle-user"></i>
+        <span>Pengunjung Tamu</span>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="<?= url('login') ?>" class="btn btn-sm btn-primary rounded-pill px-3 py-0.5 fw-semibold" style="font-size: 11.5px;">
+          <i class="fa-solid fa-right-to-bracket me-1"></i> Masuk (Login)
+        </a>
+        <a href="<?= url('register') ?>" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-0.5" style="font-size: 11.5px;">
+          <i class="fa-solid fa-user-plus me-1"></i> Daftar
+        </a>
+      </div>
+    <?php endif; ?>
+  </div>
+
   <!-- Top Bar: Logo & Actions -->
   <div class="w-100 d-flex justify-content-between align-items-center">
     

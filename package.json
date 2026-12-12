@@ -1,9 +1,9 @@
 {
-  "name": "inainu-mvc",
+  "name": "nyamcenter",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "php susan dev",
+    "dev": "php NyamCenter dev",
     "build": "vite build"
   },
   "devDependencies": {

@@ -6,7 +6,7 @@
 
 <div class="baby-card">
     <h4 class="fw-bold mb-3">Apa itu Migrasi?</h4>
-    <p>Migrasi adalah cetak biru (blueprint) tabel database kamu dalam kode PHP. Jika teman setim kamu clone project, mereka cukup jalankan <code>php susan migrate</code> dan database langsung siap 100%!</p>
+    <p>Migrasi adalah cetak biru (blueprint) tabel database kamu dalam kode PHP. Jika teman setim kamu clone project, mereka cukup jalankan <code>php NyamCenter migrate</code> dan database langsung siap 100%!</p>
 
     <h5 class="fw-bold mt-4 mb-2">1. Membuat File Migrasi Baru</h5>
     <div class="code-container">
@@ -14,7 +14,7 @@
             <span class="lang-badge">Bash Terminal</span>
             <button class="btn-copy" onclick="copyCode(this)"><i class="bi bi-clipboard"></i> Salin</button>
         </div>
-        <pre><code class="language-bash">php susan make:migration add_gambar_to_produk_table</code></pre>
+        <pre><code class="language-bash">php NyamCenter make:migration add_gambar_to_produk_table</code></pre>
     </div>
 
     <h5 class="fw-bold mt-4 mb-2">2. Menulis Isi File Migrasi (Method up() dan down())</h5>
@@ -41,6 +41,6 @@ class m0007_add_gambar_to_produk_table {
         <div class="code-header">
             <span class="lang-badge">Bash Terminal</span>
         </div>
-        <pre><code class="language-bash">php susan db:seed</code></pre>
+        <pre><code class="language-bash">php NyamCenter db:seed</code></pre>
     </div>
 </div>
