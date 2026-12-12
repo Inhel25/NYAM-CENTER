@@ -5,7 +5,7 @@ Tugas Ujian Akhir Semester (UAS) Mata Kuliah **Pemrograman Web**
 **Program Studi:** D4 Manajemen Informatika — Fakultas Vokasi, Universitas Negeri Surabaya (UNESA)
 
 <p align="center">
-  <img src="public/images/nyamcenter-mascot.gif" alt="Maskot Kucing NyamCenter — Nyam Nyam!" width="240">
+  <img src="public/images/nyamcenter-mascot.gif" alt="Maskot Kucing NyamCenter — Nyam Nyam!" width="520">
 </p>
 <p align="center"><em>Maskot Resmi NyamCenter — "Nyam! Nyam!" 🍜🐱</em></p>
 
